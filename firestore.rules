@@ -1,0 +1,68 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow users to read all jobs
+    match /jobs/{jobId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+    
+    // Allow users to access only their saved jobs
+    match /savedJobs/{userId}/{documents=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Allow reads on all user profiles
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isValidGmail(email) {
+        return email.matches('^[a-zA-Z0-9._%+-]+@gmail\\.com$');
+      }
+
+      function isEmailUnique(email) {
+        let userWithEmail = exists(/databases/$(database)/documents/users/$(wildcard())) && 
+          get(/databases/$(database)/documents/users/$(wildcard())).data.email == email;
+        return !userWithEmail || resource.data.email == email;
+      }
+
+      function isValidEmailUpdate() {
+        let emailChanged = request.resource.data.diff(resource.data).affectedKeys().hasAny(['email']);
+        let newEmail = request.resource.data.email;
+        return !emailChanged || (
+          emailChanged && 
+          isValidGmail(newEmail) &&
+          isEmailUnique(newEmail)
+        );
+      }
+
+      allow read: if true;
+      allow create: if isOwner();
+      allow update: if isOwner() && 
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid']) &&
+        isValidEmailUpdate();
+      allow delete: if isOwner();
+      
+      // Allow access to postJobs subcollection
+      match /postJobs/{jobId} {
+        allow read: if true;
+        allow write: if isOwner();
+      }
+      
+      // Allow access to deletedJobs subcollection
+      match /deletedJobs/{jobId} {
+        allow read, write: if isOwner();
+      }
+    }
+    
+    // Allow deleted jobs tracking
+    match /deletedJobs/{userId}/{documents=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+} 

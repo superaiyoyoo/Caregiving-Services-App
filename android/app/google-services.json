@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1024753635509",
+    "project_id": "hughub-58544",
+    "storage_bucket": "hughub-58544.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1024753635509:android:d7722a014428046b25aefc",
+        "android_client_info": {
+          "package_name": "com.example.mobile_assignmt"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB7TwWuN_dGS6lR5DTdbTM9rUyf76RU2Oc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
